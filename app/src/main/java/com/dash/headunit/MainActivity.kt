@@ -327,6 +327,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.dash.headunit.car.AutoComfort.start(this, "dashboard")
         WheelKeys.onAliceRequest = wheelAliceHook
         NaviAccessibilityService.onSearchFocus = searchFocusHook
         // Колбэк key_policy (кнопка руля) — и без службы спец. возможностей.
@@ -2333,7 +2334,21 @@ class MainActivity : AppCompatActivity() {
             ) { values[item] = it }
         }
         list.hint(getString(R.string.cc_start_hint))
+        val prefs = com.dash.headunit.car.AutoComfort.settings(this)
+        var monitor = prefs.getBoolean("monitor", false)
+        var threshold = prefs.getInt("threshold", 5)
+        var seconds = prefs.getInt("delay", 20)
+        list.section("AutoComfort · диагностика")
+        list.switch(R.drawable.ic_seat_heat, "Записывать показания 10 минут", null, monitor) { monitor = it }
+        list.stepper(R.drawable.ic_thermo, "Порог наружной температуры", null,
+            threshold, -15..15, { "$it °C" }) { threshold = it }
+        list.stepper(R.drawable.ic_seat_heat, "Задержка после запуска", null,
+            seconds, 5..60, { "$it с" }) { seconds = it }
+        list.hint("Только расчёт для водителя. Вид запуска неизвестен. Для проверки отключите все действия «Включать при старте» выше.")
         return {
+            prefs.edit().putBoolean("monitor", monitor).putInt("threshold", threshold)
+                .putInt("delay", seconds).apply()
+            com.dash.headunit.car.AutoComfort.start(this, "settings", restart = true)
             values.forEach { (item, v) -> AppSettings.setClimateStart(this, item.key, v) }
             com.dash.headunit.car.ClimateStart.init(this)
         }
