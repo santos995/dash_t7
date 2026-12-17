@@ -48,6 +48,7 @@ class MediaListenerService : NotificationListenerService() {
 
     override fun onCreate() {
         super.onCreate()
+        com.dash.headunit.car.AutoComfort.start(this, "notification-listener")
         ClusterOverlay.init(this)
         // При загрузке система сама привязывает слушатель — заодно
         // возвращаем сброшенные права для маршрута на приборке.
