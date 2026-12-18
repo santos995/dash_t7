@@ -444,6 +444,9 @@ class MainActivity : AppCompatActivity() {
         var etm = AppSettings.etmCoolant(this)
         var shade = AppSettings.shadeResume(this)
         var radioOnStart = AppSettings.radioOnStart(this)
+        var autoHeat = AppSettings.autoHeatEnabled(this)
+        var autoHeatSeat = (AppSettings.autoHeatSeatThreshold(this) / 10f)
+        var autoHeatGlass = (AppSettings.autoHeatGlassThreshold(this) / 10f)
         var gridMode = AppSettings.gridMode(this)
         var gridCols = AppSettings.gridCols(this)
         var gridRows = AppSettings.gridRows(this)
@@ -568,6 +571,20 @@ class MainActivity : AppCompatActivity() {
                 listOf(getString(R.string.seat_heat_levels_3), getString(R.string.seat_heat_levels_2)),
                 if (seatSteps == 2) 1 else 0
             ) { seatSteps = if (it == 1) 2 else 3 }
+            .switch(
+                R.drawable.ic_seat_heat, getString(R.string.settings_auto_heat_t),
+                getString(R.string.settings_auto_heat_s), autoHeat
+            ) { autoHeat = it }
+            .stepper(
+                R.drawable.ic_thermo, getString(R.string.settings_auto_heat_seat_t), null,
+                (autoHeatSeat * 10).toInt(), AUTO_HEAT_RANGE,
+                { getString(R.string.settings_auto_heat_value, "%.1f".format(java.util.Locale("ru"), it / 10f)) }
+            ) { autoHeatSeat = it / 10f }
+            .stepper(
+                R.drawable.ic_thermo, getString(R.string.settings_auto_heat_glass_t), null,
+                (autoHeatGlass * 10).toInt(), AUTO_HEAT_RANGE,
+                { getString(R.string.settings_auto_heat_value, "%.1f".format(java.util.Locale("ru"), it / 10f)) }
+            ) { autoHeatGlass = it / 10f }
             .segmented(
                 R.drawable.ic_thermo, getString(R.string.temp_step_t),
                 getString(R.string.temp_step_s),
@@ -609,6 +626,18 @@ class MainActivity : AppCompatActivity() {
                 AppSettings.setShadeResume(this, shade)
                 // Радио: проверяется при следующем запуске приложения.
                 AppSettings.setRadioOnStart(this, radioOnStart)
+                // Автопрогрев по забортной температуре (SeatHeatAuto): порог 0 — «не задан».
+                if (autoHeat != AppSettings.autoHeatEnabled(this)) {
+                    AppSettings.setAutoHeatEnabled(this, autoHeat)
+                }
+                val seatTh = (autoHeatSeat * 10).toInt()
+                if (seatTh != AppSettings.autoHeatSeatThreshold(this)) {
+                    AppSettings.setAutoHeatSeatThreshold(this, seatTh)
+                }
+                val glassTh = (autoHeatGlass * 10).toInt()
+                if (glassTh != AppSettings.autoHeatGlassThreshold(this)) {
+                    AppSettings.setAutoHeatGlassThreshold(this, glassTh)
+                }
                 // ETM: отключили — посылаем приборке выход из инженерного
                 // меню (вернуть как было). Вход идёт при каждом
                 // подключении [ClusterPps] к qconn.
@@ -2954,6 +2983,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** Пороги «автопрогрева» в °C × 10 (степпер ±0,5°, диапазон −40…+15). */
+        private val AUTO_HEAT_RANGE = -400..150
+
         /** Темы приборки в настройках по порядку кнопок («Audi R8» и «S» пока убраны). */
         private val CLUSTER_THEMES = listOf(
             AppSettings.CLUSTER_THEME_STOCK,

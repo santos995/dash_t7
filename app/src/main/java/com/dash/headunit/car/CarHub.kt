@@ -295,6 +295,23 @@ object CarHub {
             // Счётчик поездок пишет prefs — не в главном потоке.
             withContext(Dispatchers.IO) { tickTripTracker(snapshot) }
             tickShadeTick(snapshot)
+            tickAutoHeat()
+        }
+    }
+
+    /**
+     * «Автопрогрев по забортной температуре» ([SeatHeatAuto]): на каждом тике
+     * читаем свежий снимок и состояние HVAC и, если за бортом холоднее
+     * заданного порога, включаем подогревы; потеплело — выключаем. Всё на IO:
+     * чтение/запись шины синхронные.
+     */
+    private fun tickAutoHeat() {
+        val ctx = appContext ?: return
+        try {
+            if (!AppSettings.autoHeatEnabled(ctx)) return
+            SeatHeatAuto.tick(ctx)
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "auto heat tick", e)
         }
     }
 
