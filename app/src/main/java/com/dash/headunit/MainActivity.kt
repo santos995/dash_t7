@@ -445,8 +445,7 @@ class MainActivity : AppCompatActivity() {
         var shade = AppSettings.shadeResume(this)
         var radioOnStart = AppSettings.radioOnStart(this)
         var autoHeat = AppSettings.autoHeatEnabled(this)
-        var autoHeatSeat = (AppSettings.autoHeatSeatThreshold(this) / 10f)
-        var autoHeatGlass = (AppSettings.autoHeatGlassThreshold(this) / 10f)
+        var autoHeatTh = (AppSettings.autoHeatThreshold(this) / 10f)
         var gridMode = AppSettings.gridMode(this)
         var gridCols = AppSettings.gridCols(this)
         var gridRows = AppSettings.gridRows(this)
@@ -576,15 +575,10 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.settings_auto_heat_s), autoHeat
             ) { autoHeat = it }
             .stepper(
-                R.drawable.ic_thermo, getString(R.string.settings_auto_heat_seat_t), null,
-                (autoHeatSeat * 10).toInt(), AUTO_HEAT_RANGE,
+                R.drawable.ic_thermo, getString(R.string.settings_auto_heat_th_t), null,
+                (autoHeatTh * 10).toInt(), AUTO_HEAT_RANGE,
                 { getString(R.string.settings_auto_heat_value, "%.1f".format(java.util.Locale("ru"), it / 10f)) }
-            ) { autoHeatSeat = it / 10f }
-            .stepper(
-                R.drawable.ic_thermo, getString(R.string.settings_auto_heat_glass_t), null,
-                (autoHeatGlass * 10).toInt(), AUTO_HEAT_RANGE,
-                { getString(R.string.settings_auto_heat_value, "%.1f".format(java.util.Locale("ru"), it / 10f)) }
-            ) { autoHeatGlass = it / 10f }
+            ) { autoHeatTh = it / 10f }
             .segmented(
                 R.drawable.ic_thermo, getString(R.string.temp_step_t),
                 getString(R.string.temp_step_s),
@@ -626,17 +620,14 @@ class MainActivity : AppCompatActivity() {
                 AppSettings.setShadeResume(this, shade)
                 // Радио: проверяется при следующем запуске приложения.
                 AppSettings.setRadioOnStart(this, radioOnStart)
-                // Автопрогрев по забортной температуре (SeatHeatAuto): порог 0 — «не задан».
+                // Автопрогрев при старте (SeatHeatAuto): порог °C ниже которого
+                // включаются подогревы.
                 if (autoHeat != AppSettings.autoHeatEnabled(this)) {
                     AppSettings.setAutoHeatEnabled(this, autoHeat)
                 }
-                val seatTh = (autoHeatSeat * 10).toInt()
-                if (seatTh != AppSettings.autoHeatSeatThreshold(this)) {
-                    AppSettings.setAutoHeatSeatThreshold(this, seatTh)
-                }
-                val glassTh = (autoHeatGlass * 10).toInt()
-                if (glassTh != AppSettings.autoHeatGlassThreshold(this)) {
-                    AppSettings.setAutoHeatGlassThreshold(this, glassTh)
+                val th = (autoHeatTh * 10).toInt()
+                if (th != AppSettings.autoHeatThreshold(this)) {
+                    AppSettings.setAutoHeatThreshold(this, th)
                 }
                 // ETM: отключили — посылаем приборке выход из инженерного
                 // меню (вернуть как было). Вход идёт при каждом

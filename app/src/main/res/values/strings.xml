@@ -105,10 +105,9 @@
     <string name="settings_etm_coolant_s">Вход в инженерное меню приборки при старте (запись в tx)</string>
     <string name="settings_shade_resume_t">Шторка люка</string>
     <string name="settings_shade_resume_s">Открывать при старте, если была открыта в конце поездки</string>
-    <string name="settings_auto_heat_t">Автопрогрев по температуре</string>
-    <string name="settings_auto_heat_s">Включать подогрев сидений и обогрев лобового, когда за бортом холоднее порога; выключать — когда потеплело. Уровень сидений — из «Подогрев сидений» выше</string>
-    <string name="settings_auto_heat_seat_t">Порог: сиденья</string>
-    <string name="settings_auto_heat_glass_t">Порог: лобовое стекло</string>
+    <string name="settings_auto_heat_t">Подогрев при старте</string>
+    <string name="settings_auto_heat_s">Двигатель завели, за бортом холоднее порога — включить подогрев сидений и лобового; теплее — ничего. Уровень сидений — из «Подогрев сидений» выше</string>
+    <string name="settings_auto_heat_th_t">Порог прогрева</string>
     <string name="settings_auto_heat_value">%1$s °C</string>
     <string name="settings_radio_on_start_t">Радио при старте</string>
     <string name="settings_radio_on_start_s">Включать штатное радио при запуске приложения</string>

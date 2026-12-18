@@ -48,6 +48,9 @@ object CarHub {
     private var livePosted = false
     private var lastLiveUi = 0L
     private var liveJob: Job? = null
+    /** Двигатель был заведён на предыдущем тике (ловим переход для автопрогрева). */
+    @Volatile
+    private var wasEngineOn = false
     /** Есть ли сервис шины Desay (проверяем один раз — опрос частый). */
     @Volatile
     private var desayAvailable: Boolean? = null
@@ -295,21 +298,24 @@ object CarHub {
             // Счётчик поездок пишет prefs — не в главном потоке.
             withContext(Dispatchers.IO) { tickTripTracker(snapshot) }
             tickShadeTick(snapshot)
-            tickAutoHeat()
+            tickAutoHeat(snapshot)
         }
     }
 
     /**
-     * «Автопрогрев по забортной температуре» ([SeatHeatAuto]): на каждом тике
-     * читаем свежий снимок и состояние HVAC и, если за бортом холоднее
-     * заданного порога, включаем подогревы; потеплело — выключаем. Всё на IO:
-     * чтение/запись шины синхронные.
+     * «Подогрев при старте по температуре» ([SeatHeatAuto]): ловим переход
+     * «двигатель завёлся» (engineOn false→true) и ОДИН раз проверяем забортную
+     * температуру: холоднее порога из настроек — включить подогревы, иначе ничего.
+     * Всё на IO: чтение/запись шины синхронные.
      */
-    private fun tickAutoHeat() {
+    private suspend fun tickAutoHeat(snapshot: CarData?) {
         val ctx = appContext ?: return
         try {
-            if (!AppSettings.autoHeatEnabled(ctx)) return
-            SeatHeatAuto.tick(ctx)
+            if (!AppSettings.autoHeatEnabled(ctx)) { wasEngineOn = false; return }
+            val on = TripTracker.engineOn(snapshot)
+            val started = on && !wasEngineOn
+            wasEngineOn = on
+            if (started) SeatHeatAuto.onEngineStarted(ctx)
         } catch (e: Exception) {
             android.util.Log.w(TAG, "auto heat tick", e)
         }

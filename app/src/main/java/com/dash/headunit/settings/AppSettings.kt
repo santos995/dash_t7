@@ -136,11 +136,9 @@ object AppSettings {
     }
 
     /**
-     * «Автопрогрев по забортной температуре»
-     * ([com.dash.headunit.car.SeatHeatAuto]): включение/выключение и пороги
-     * °C. Сиденья — [autoHeatSeatThreshold], лобовое стекло —
-     * [autoHeatGlassThreshold]; уровень подогрева сидений берётся из
-     * [seatHeatLevels]. Порог 0 — не задан (берётся дефолт логики).
+     * «Подогрев при старте по температуре» ([com.dash.headunit.car.SeatHeatAuto]):
+     * включение и порог °C × 10. Двигатель завели, за бортом ниже порога —
+     * включить подогрев сидений и лобового; выше — ничего не делать.
      */
     fun autoHeatEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_AUTO_HEAT_ENABLED, false)
@@ -149,20 +147,16 @@ object AppSettings {
         prefs(context).edit().putBoolean(KEY_AUTO_HEAT_ENABLED, enabled).apply()
     }
 
-    /** °C × 10; 0 = не задан (берётся дефолт [com.dash.headunit.car.SeatHeatLogic]). */
-    fun autoHeatSeatThreshold(context: Context): Int =
-        prefs(context).getInt(KEY_AUTO_HEAT_SEAT_TH, 0)
+    /** °C × 10; диапазон −50…+20. */
+    fun autoHeatThreshold(context: Context): Int =
+        prefs(context).getInt(KEY_AUTO_HEAT_TH, AUTO_HEAT_DEFAULT_TH)
 
-    fun setAutoHeatSeatThreshold(context: Context, deci: Int) {
-        prefs(context).edit().putInt(KEY_AUTO_HEAT_SEAT_TH, deci.coerceIn(-500, 300)).apply()
+    fun setAutoHeatThreshold(context: Context, deci: Int) {
+        prefs(context).edit().putInt(KEY_AUTO_HEAT_TH, deci.coerceIn(-500, 200)).apply()
     }
 
-    fun autoHeatGlassThreshold(context: Context): Int =
-        prefs(context).getInt(KEY_AUTO_HEAT_GLASS_TH, 0)
-
-    fun setAutoHeatGlassThreshold(context: Context, deci: Int) {
-        prefs(context).edit().putInt(KEY_AUTO_HEAT_GLASS_TH, deci.coerceIn(-500, 300)).apply()
-    }
+    /** Порог по умолчанию: 0 °C. */
+    const val AUTO_HEAT_DEFAULT_TH = 0
 
     /** Адреса Bluetooth-устройств, которые подключать автоматически ([com.dash.headunit.bt.BtAutoConnect]). */
     fun btAutoConnect(context: Context): Set<String> =
@@ -376,8 +370,7 @@ object AppSettings {
     private const val KEY_RADIO_ON_START = "radio_on_start"
     private const val KEY_CLIMATE_START = "climate_start_"
     private const val KEY_AUTO_HEAT_ENABLED = "auto_heat_enabled"
-    private const val KEY_AUTO_HEAT_SEAT_TH = "auto_heat_seat_th"
-    private const val KEY_AUTO_HEAT_GLASS_TH = "auto_heat_glass_th"
+    private const val KEY_AUTO_HEAT_TH = "auto_heat_th"
     private const val KEY_BT_AUTO_CONNECT = "bt_auto_connect"
     private const val KEY_ETM_COOLANT = "etm_coolant"
     private const val KEY_TIRE_MIN = "tire_pressure_min"
